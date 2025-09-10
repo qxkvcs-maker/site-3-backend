@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бункеры Зеленограда</title>
+  <style>
+    :root {
+      --bg: #0f1720;
+      --card: #1a2433;
+      --accent: #3b82f6;
+      --muted: #9aa5b1;
+      --radius: 14px;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: #e6eef6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header { text-align: center; padding: 20px; }
+    h1 { margin: 0; font-size: 26px; }
+    p.lead { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+    .note { margin-top: 10px; font-size: 14px; color: #86efac; }
+    #map { flex: 1; min-height: 400px; }
+    .grid { display: grid; gap: 18px; padding: 20px; background: #101826; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+    .card h3 { margin: 0; font-size: 18px; }
+    .coord { font-family: monospace; color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .desc { margin-top: 8px; font-size: 14px; color: #d0dae5; }
+    .actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { flex: 1; text-align: center; padding: 8px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .btn:hover { background: #2563eb; }
+    footer { text-align: center; padding: 15px; font-size: 13px; color: var(--muted); background: #0b1220; }
+  </style>
+  <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+</head>
+<body>
+  <header>
+    <h1>Бункеры Зеленограда</h1>
+    <p class="lead">Карта и список известных входов</p>
+    <div class="note">⚠️ Новые бункеры будут добавляться по мере их обнаружения или обследования.</div>
+  </header>
+
+  <div id="map"></div>
+  <section class="grid" id="list"></section>
+
+  <footer>© 2025 — Бункеры Зеленограда</footer>
+
+  <script>
+    async function init() {
+      const response = await fetch('bunkers.json');
+      const data = await response.json();
+
+      const map = new ymaps.Map("map", {
+        center: [55.987, 37.153],
+        zoom: 17,
+        controls: ["zoomControl", "fullscreenControl"]
+      });
+
+      const list = document.getElementById('list');
+
+      data.forEach(p => {
+        const placemark = new ymaps.Placemark([p.lat, p.lon], {
+          balloonContent: `<b>${p.name}</b><br>${p.desc}<br><a href="https://yandex.ru/maps/?ll=${p.lon}%2C${p.lat}&z=18" target="_blank">Открыть в Яндекс.Картах</a>`
+        }, { preset: "islands#blueIcon" });
+
+        map.geoObjects.add(placemark);
+
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <div class="coord">${p.lat}, ${p.lon}</div>
+          <p class="desc">${p.desc}</p>
+          <div class="actions">
+            <a class="btn" href="https://yandex.ru/maps/?ll=${p.lon}%2C${p.lat}&z=18" target="_blank">Яндекс.Карты</a>
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank">Google Maps</a>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+    ymaps.ready(init);
+  </script>
+</body>
+</html>
